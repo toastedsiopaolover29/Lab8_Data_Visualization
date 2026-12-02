@@ -1,0 +1,106 @@
+# ==================================================
+# Additional Exercise 3
+# Animated Density Map
+# ==================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from matplotlib.animation import (
+    FuncAnimation,
+    PillowWriter
+)
+
+# Student info
+student_name = "Ayden"
+student_id = "TUPM-26-3506"
+
+# Personalized colormap
+cmap_color = "coolwarm"
+
+# Load data
+df = pd.read_csv(
+    "./spotify_dataset/spotify_top_1000_tracks.csv"
+)
+
+# Prepare year column
+df["release_date"] = pd.to_datetime(
+    df["release_date"],
+    errors="coerce"
+)
+
+df["year"] = df["release_date"].dt.year
+
+df = df.dropna(
+    subset=[
+        "year",
+        "duration_min",
+        "popularity"
+    ]
+)
+
+years = sorted(
+    df["year"].unique()
+)
+
+# Create figure
+fig, ax = plt.subplots(
+    figsize=(10, 6)
+)
+
+
+def update(frame):
+
+    ax.clear()
+
+    selected_year = years[frame]
+
+    current_data = (
+        df[df["year"] <= selected_year]
+    )
+
+    ax.hexbin(
+        current_data["duration_min"],
+        current_data["popularity"],
+        gridsize=20,
+        cmap=cmap_color,
+        mincnt=1
+    )
+
+    ax.set_title(
+        f"{student_name} ({student_id})\n"
+        f"Duration vs Popularity Density\n"
+        f"Up to {selected_year}"
+    )
+
+    ax.set_xlabel(
+        "Duration (minutes)"
+    )
+
+    ax.set_ylabel(
+        "Popularity"
+    )
+
+
+ani = FuncAnimation(
+    fig,
+    update,
+    frames=len(years),
+    interval=200,
+    repeat=False
+)
+
+# Save animation
+gif_name = "animated_density_map.gif"
+
+ani.save(
+    gif_name,
+    writer=PillowWriter(fps=5)
+)
+
+plt.close()
+
+print(
+    f"Animation saved successfully as: "
+    f"{gif_name}"
+)
